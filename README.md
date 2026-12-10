@@ -1,12 +1,16 @@
 # my-utilities
 
-A small collection of reusable Rust utilities and game logic. The Rust library
-root is `lib.rs`; its crate name depends on how you build or package it.
+A small collection of reusable Rust utilities and game logic. Its library crate
+is named `my_utilities`.
 
 ## Using the library
 
-The examples assume the crate is named `my_utilities`. Replace that name with
-your crate's name.
+Add the repository as a dependency in your `Cargo.toml`:
+
+```toml
+[dependencies]
+my-utilities = { git = "https://github.com/thebigcoom8/my-utilities" }
+```
 
 ```rust
 use my_utilities::utils;
@@ -46,12 +50,8 @@ These functions are available under `utils::`.
 The clicker game logic is in `game_utils::clicker_game`. It provides a
 `ClickerGame` state object instead of React state or browser `localStorage`.
 The calling app is responsible for drawing the UI, scheduling ticks, and
-persisting any game data it needs. The included terminal app automatically
-saves progress and loads it on startup. Its save file is stored under
-`$XDG_DATA_HOME/my-utilities/save.json`, `%APPDATA%/my-utilities/save.json`,
-or `$HOME/.local/share/my-utilities/save.json`, depending on the platform.
-`reset_save()` resets the in-memory game state; the terminal app then saves
-that reset state automatically.
+persisting any game data it needs. `reset_save()` resets the in-memory game
+state.
 
 ```rust
 use my_utilities::game_utils::clicker_game::{ClickerGame, UpgradeKind};
@@ -174,6 +174,8 @@ fn play() {
 | `blackjack_hit(hand)` | Adds a card to the player's hand and finishes the hand after reaching 21 or busting. |
 | `blackjack_stand(hand) -> u64` | Lets the dealer draw to 17, finishes the hand, and returns the payout. |
 | `blackjack_payout(hand) -> u64` | Pays `3 * bet` for a dealer bust, `2 * bet` for a player win, `bet` for a push, and `0` for a player bust or dealer win. |
+| `blackjack_can_split(hand) -> bool` | Checks whether the player's two-card hand can be split. |
+| `blackjack_split(hand) -> Option<BlackjackHand>` | Splits a pair into separately wagered hands when allowed. |
 
 ### Random game helper
 
