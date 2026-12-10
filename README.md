@@ -12,6 +12,29 @@ Add the repository as a dependency in your `Cargo.toml`:
 my-utilities = { git = "https://github.com/thebigcoom8/my-utilities" }
 ```
 
+The default enables only `utils`. Opt into the game code you need using Cargo
+features:
+
+| Feature | Enables |
+| --- | --- |
+| `clicker-game` | Clicker game logic |
+| `blackjack`, `coin-flip`, `craps`, `number-game`, `random-game`, `roulette`, `slots` | The named gambling game |
+| `betting` | The shared interactive betting helper |
+| `gambling-games` | Betting helper and all gambling games |
+| `all-games` | Clicker game and all gambling games |
+
+For example, to include only blackjack:
+
+```toml
+my-utilities = { git = "https://github.com/thebigcoom8/my-utilities", features = ["blackjack"] }
+```
+
+To include the complete gambling-games category instead:
+
+```toml
+my-utilities = { git = "https://github.com/thebigcoom8/my-utilities", features = ["gambling-games"] }
+```
+
 ```rust
 use my_utilities::utils;
 
@@ -47,7 +70,8 @@ These functions are available under `utils::`.
 
 ## Clicker game
 
-The clicker game logic is in `game_utils::clicker_game`. It provides a
+The clicker game logic is in `game_utils::clicker_game` and requires the
+`clicker-game` feature. It provides a
 `ClickerGame` state object instead of React state or browser `localStorage`.
 The calling app is responsible for drawing the UI, scheduling ticks, and
 persisting any game data it needs. `reset_save()` resets the in-memory game
