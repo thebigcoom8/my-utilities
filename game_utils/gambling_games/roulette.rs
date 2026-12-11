@@ -55,7 +55,7 @@ impl RouletteResult {
 }
 
 pub fn roulette_spin() -> RouletteResult {
-    let wheel = crate::utils::random_u64() % 38;
+    let wheel = crate::game_utils::generic::random_in_range(0, 38);
     let red = matches!(
         wheel,
         1 | 3 | 5 | 7 | 9 | 12 | 14 | 16 | 18 | 19 | 21 | 23 | 25 | 27 | 30 | 32 | 34 | 36
@@ -81,8 +81,8 @@ pub fn roulette_payout(result: RouletteResult, bet: RouletteBet, wager: u64) -> 
         return 0;
     }
     match bet {
-        RouletteBet::Red | RouletteBet::Black => wager.saturating_mul(2),
-        RouletteBet::Green => wager.saturating_mul(18),
-        RouletteBet::Number(_) => wager.saturating_mul(36),
+        RouletteBet::Red | RouletteBet::Black => crate::game_utils::generic::payout(wager, 2),
+        RouletteBet::Green => crate::game_utils::generic::payout(wager, 18),
+        RouletteBet::Number(_) => crate::game_utils::generic::payout(wager, 36),
     }
 }

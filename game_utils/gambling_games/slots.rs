@@ -6,9 +6,9 @@ pub fn spin() -> [u64; 3] {
             middle_row
         } else {
             [
-                (crate::utils::random_u64() % 7) + 1,
-                (crate::utils::random_u64() % 7) + 1,
-                (crate::utils::random_u64() % 7) + 1,
+                crate::game_utils::generic::random_in_range(1, 8),
+                crate::game_utils::generic::random_in_range(1, 8),
+                crate::game_utils::generic::random_in_range(1, 8),
             ]
         };
         for num in displayed_row {
@@ -22,20 +22,20 @@ pub fn spin() -> [u64; 3] {
 
 pub fn slot_spin() -> [u64; 3] {
     [
-        (crate::utils::random_u64() % 7) + 1,
-        (crate::utils::random_u64() % 7) + 1,
-        (crate::utils::random_u64() % 7) + 1,
+        crate::game_utils::generic::random_in_range(1, 8),
+        crate::game_utils::generic::random_in_range(1, 8),
+        crate::game_utils::generic::random_in_range(1, 8),
     ]
 }
 
 pub fn slot_payout(result: [u64; 3], wager: u64) -> u64 {
     if result[0] == result[1] && result[1] == result[2] {
-        wager.saturating_mul(10)
+        crate::game_utils::generic::payout(wager, 10)
     } else if (result[0] == result[1] && result[0] >= 5)
         || (result[0] == result[2] && result[0] >= 5)
         || (result[1] == result[2] && result[1] >= 5)
     {
-        wager.saturating_mul(2)
+        crate::game_utils::generic::payout(wager, 2)
     } else {
         0
     }

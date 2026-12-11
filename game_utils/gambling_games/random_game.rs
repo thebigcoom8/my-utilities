@@ -1,3 +1,3 @@
 pub fn random_game() -> u64 {
-    crate::utils::random_u64() % 6
+    crate::game_utils::generic::random_in_range(0, 6)
 }
