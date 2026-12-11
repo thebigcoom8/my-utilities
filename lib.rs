@@ -1,5 +1,6 @@
 #[cfg(any(
     feature = "clicker-game",
+    feature = "game-utils",
     feature = "betting",
     feature = "blackjack",
     feature = "coin-flip",

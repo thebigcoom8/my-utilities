@@ -1,3 +1,5 @@
+pub mod generic;
+
 #[cfg(feature = "clicker-game")]
 pub mod clicker_game;
 

@@ -50,15 +50,11 @@ pub fn play_craps() -> CrapsResult {
 }
 
 pub fn craps_payout(result: &CrapsResult, wager: u64) -> u64 {
-    if result.won {
-        wager.saturating_mul(2)
-    } else {
-        0
-    }
+    crate::game_utils::generic::payout_if_won(result.won, wager, 2)
 }
 
 pub fn die_roll() -> u64 {
-    (crate::utils::random_u64() % 6) + 1
+    crate::game_utils::generic::random_in_range(1, 7)
 }
 
 #[cfg(test)]

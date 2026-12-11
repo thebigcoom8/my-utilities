@@ -21,14 +21,10 @@ impl CoinSide {
 }
 
 pub fn coin_flip(side: CoinSide) -> (bool, bool) {
-    let heads = crate::utils::random_u64().is_multiple_of(2);
+    let heads = crate::game_utils::generic::random_in_range(0, 2) == 0;
     (heads, heads == (side == CoinSide::Heads))
 }
 
 pub fn coin_flip_payout(won: bool, wager: u64) -> u64 {
-    if won {
-        wager.saturating_mul(2)
-    } else {
-        0
-    }
+    crate::game_utils::generic::payout_if_won(won, wager, 2)
 }

@@ -1,5 +1,3 @@
-use crate::utils;
-
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct BlackjackHand {
     pub player: Vec<u64>,
@@ -14,7 +12,7 @@ pub struct BlackjackHand {
 }
 
 pub fn draw_card_rank() -> u64 {
-    (utils::random_u64() % 13) + 1
+    crate::game_utils::generic::random_in_range(1, 14)
 }
 
 pub fn blackjack_score(cards: &[u64]) -> u64 {
@@ -136,9 +134,9 @@ fn blackjack_hand_payout(player: &[u64], dealer_score: u64, bet: u64) -> u64 {
     if player_score > 21 {
         0
     } else if dealer_score > 21 {
-        bet.saturating_mul(3)
+        crate::game_utils::generic::payout(bet, 3)
     } else if player_score > dealer_score {
-        bet.saturating_mul(2)
+        crate::game_utils::generic::payout(bet, 2)
     } else if player_score == dealer_score {
         bet
     } else {

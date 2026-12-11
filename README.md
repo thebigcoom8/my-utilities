@@ -17,6 +17,7 @@ features:
 
 | Feature | Enables |
 | --- | --- |
+| `game-utils` | Generic game helpers, including random ranges and wager payouts |
 | `clicker-game` | Clicker game logic |
 | `blackjack`, `coin-flip`, `craps`, `number-game`, `random-game`, `roulette`, `slots` | The named gambling game |
 | `betting` | The shared interactive betting helper |
@@ -50,6 +51,25 @@ fn main() -> std::io::Result<()> {
 
 Functions returning `io::Result` report errors to the caller. Use `?` to
 propagate an error or handle it with `match`.
+
+## Generic game utilities
+
+Enable the standalone `game-utils` feature to use helpers under
+`game_utils::generic`. These helpers are also available whenever any game
+feature is enabled:
+
+```rust
+use my_utilities::game_utils::generic::{payout_if_won, random_in_range};
+
+let roll = random_in_range(1, 7); // 1 through 6
+let winnings = payout_if_won(roll == 6, 10, 2);
+```
+
+`random_in_range(min, max)` returns a value in the half-open `min..max` range
+and panics for an empty or reversed range. `payout(wager, multiplier)` returns
+the total payout including the original wager, using saturating arithmetic.
+`payout_if_won(won, wager, multiplier)` returns that payout on a win and zero
+otherwise.
 
 ## General utilities
 
