@@ -2,13 +2,16 @@ pub fn spin() -> [u64; 3] {
     let middle_row = slot_spin();
     for row in 0..3 {
         print!("{}", if row == 1 { "-> " } else { "   " });
-
-        for col in 0..3 {
-            let num = if row == 1 {
-                middle_row[col]
-            } else {
-                (crate::utils::random_u64() % 7) + 1
-            };
+        let displayed_row = if row == 1 {
+            middle_row
+        } else {
+            [
+                (crate::utils::random_u64() % 7) + 1,
+                (crate::utils::random_u64() % 7) + 1,
+                (crate::utils::random_u64() % 7) + 1,
+            ]
+        };
+        for num in displayed_row {
             print!("[{}] ", num);
         }
         println!();
