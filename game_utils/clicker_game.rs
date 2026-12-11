@@ -1,3 +1,4 @@
+use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
@@ -64,7 +65,7 @@ pub struct UpgradeDefinition {
     pub max_level: Option<u64>,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
 pub struct UpgradeState {
     pub level: u64,
     pub cost: u64,
@@ -162,10 +163,10 @@ pub fn rebirth_upgrade_definition(kind: RebirthUpgradeKind) -> UpgradeDefinition
 }
 
 pub fn points_for(earned: u64) -> u64 {
-    ((earned as f64 / 10_000.0).sqrt().floor()) as u64
+    (earned / 10_000).isqrt()
 }
 
-#[derive(Debug)]
+#[derive(Debug, Deserialize, Serialize)]
 pub struct ClickerGame {
     pub count: u64,
     pub earned: u64,
@@ -175,6 +176,7 @@ pub struct ClickerGame {
     pub rebirth_upgrades: [UpgradeState; 5],
     pub dismissed_rebirth_popup: bool,
     pub offline_gain: u64,
+    #[serde(skip)]
     click_times: VecDeque<Instant>,
 }
 
@@ -191,9 +193,8 @@ impl ClickerGame {
             earned: 0,
             rebirths: 0,
             rebirth_points: 0,
-            upgrades: UpgradeKind::ALL.map(|kind| {
-                UpgradeState::from_definition(upgrade_definition(kind))
-            }),
+            upgrades: UpgradeKind::ALL
+                .map(|kind| UpgradeState::from_definition(upgrade_definition(kind))),
             rebirth_upgrades: RebirthUpgradeKind::ALL
                 .map(|kind| UpgradeState::from_definition(rebirth_upgrade_definition(kind))),
             dismissed_rebirth_popup: false,
@@ -317,9 +318,7 @@ impl ClickerGame {
             .rebirth_upgrade(RebirthUpgradeKind::Investors)
             .level
             .saturating_mul(100);
-        let headstart = self
-            .rebirth_upgrade(RebirthUpgradeKind::Headstart)
-            .level;
+        let headstart = self.rebirth_upgrade(RebirthUpgradeKind::Headstart).level;
         self.earned = 0;
         self.upgrades = UpgradeKind::ALL.map(|kind| {
             let mut state = UpgradeState::from_definition(upgrade_definition(kind));
@@ -354,15 +353,12 @@ impl ClickerGame {
     }
 
     pub fn apply_offline_gain(&mut self, away: Duration) -> u64 {
-        if self.rebirth_upgrade(RebirthUpgradeKind::Offline).level == 0
-            || self.auto_clickers() == 0
+        if self.rebirth_upgrade(RebirthUpgradeKind::Offline).level == 0 || self.auto_clickers() == 0
         {
             return 0;
         }
 
-        let gain = (away.as_secs_f64()
-            * self.auto_clickers() as f64
-            * self.click_value() as f64)
+        let gain = (away.as_secs_f64() * self.auto_clickers() as f64 * self.click_value() as f64)
             .floor() as u64;
         self.add_reacts(gain);
         self.offline_gain = gain;
@@ -403,57 +399,65 @@ pub fn format_rebirth_upgrade_level(kind: RebirthUpgradeKind, level: u64) -> Str
             "earn whatever your auto clickers get while offline".to_string()
         }
     }
+}
 
-    #[cfg(test)]
-    mod tests {
-        use super::*;
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-        #[test]
-        fn clicks_add_reacts_and_record_manual_cps() {
-            let mut game = ClickerGame::new();
+    #[test]
+    fn rebirth_points_use_the_lifetime_earned_threshold() {
+        assert_eq!(points_for(9_999), 0);
+        assert_eq!(points_for(10_000), 1);
+        assert_eq!(points_for(39_999), 1);
+        assert_eq!(points_for(40_000), 2);
+    }
 
-            assert_eq!(game.handle_click(), 1);
-            assert_eq!(game.count, 1);
-            assert_eq!(game.earned, 1);
-            assert_eq!(game.manual_cps(), 1);
-        }
+    #[test]
+    fn clicks_add_reacts_and_record_manual_cps() {
+        let mut game = ClickerGame::new();
 
-        #[test]
-        fn buying_an_upgrade_spends_its_cost_and_changes_click_value() {
-            let mut game = ClickerGame::new();
-            game.count = 10;
+        assert_eq!(game.handle_click(), 1);
+        assert_eq!(game.count, 1);
+        assert_eq!(game.earned, 1);
+        assert_eq!(game.manual_cps(), 1);
+    }
 
-            assert!(game.buy_upgrade(UpgradeKind::Power));
-            assert_eq!(game.count, 0);
-            assert_eq!(game.upgrade(UpgradeKind::Power).level, 2);
-            assert_eq!(game.click_value(), 2);
-        }
+    #[test]
+    fn buying_an_upgrade_spends_its_cost_and_changes_click_value() {
+        let mut game = ClickerGame::new();
+        game.count = 10;
 
-        #[test]
-        fn rebirth_resets_run_upgrades_and_preserves_permanent_upgrades() {
-            let mut game = ClickerGame::new();
-            game.earned = 100_000;
-            game.rebirth_upgrades[RebirthUpgradeKind::Headstart.index()].level = 2;
-            game.rebirth_upgrades[RebirthUpgradeKind::Investors.index()].level = 1;
+        assert!(game.buy_upgrade(UpgradeKind::Power));
+        assert_eq!(game.count, 0);
+        assert_eq!(game.upgrade(UpgradeKind::Power).level, 2);
+        assert_eq!(game.click_value(), 2);
+    }
 
-            assert_eq!(game.do_rebirth(), Some(3));
-            assert_eq!(game.rebirths, 1);
-            assert_eq!(game.rebirth_points, 3);
-            assert_eq!(game.count, 100);
-            assert_eq!(game.earned, 0);
-            assert_eq!(game.auto_clickers(), 2);
-            assert_eq!(game.upgrade(UpgradeKind::Power).level, 1);
-        }
+    #[test]
+    fn rebirth_resets_run_upgrades_and_preserves_permanent_upgrades() {
+        let mut game = ClickerGame::new();
+        game.earned = 100_000;
+        game.rebirth_upgrades[RebirthUpgradeKind::Headstart.index()].level = 2;
+        game.rebirth_upgrades[RebirthUpgradeKind::Investors.index()].level = 1;
 
-        #[test]
-        fn offline_gains_require_the_offline_upgrade() {
-            let mut game = ClickerGame::new();
-            game.upgrades[UpgradeKind::AutoClicker.index()].level = 1;
+        assert_eq!(game.do_rebirth(), Some(3));
+        assert_eq!(game.rebirths, 1);
+        assert_eq!(game.rebirth_points, 3);
+        assert_eq!(game.count, 100);
+        assert_eq!(game.earned, 0);
+        assert_eq!(game.auto_clickers(), 2);
+        assert_eq!(game.upgrade(UpgradeKind::Power).level, 1);
+    }
 
-            assert_eq!(game.apply_offline_gain(Duration::from_secs(10)), 0);
-            game.rebirth_upgrades[RebirthUpgradeKind::Offline.index()].level = 1;
-            assert_eq!(game.apply_offline_gain(Duration::from_secs(10)), 10);
-            assert_eq!(game.count, 10);
-        }
+    #[test]
+    fn offline_gains_require_the_offline_upgrade() {
+        let mut game = ClickerGame::new();
+        game.upgrades[UpgradeKind::AutoClicker.index()].level = 1;
+
+        assert_eq!(game.apply_offline_gain(Duration::from_secs(10)), 0);
+        game.rebirth_upgrades[RebirthUpgradeKind::Offline.index()].level = 1;
+        assert_eq!(game.apply_offline_gain(Duration::from_secs(10)), 10);
+        assert_eq!(game.count, 10);
     }
 }

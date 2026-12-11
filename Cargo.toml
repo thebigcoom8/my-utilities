@@ -5,3 +5,30 @@ edition = "2021"
 
 [lib]
 path = "lib.rs"
+
+[features]
+default = []
+clicker-game = ["dep:serde"]
+gambling-games = [
+    "betting",
+    "blackjack",
+    "coin-flip",
+    "craps",
+    "number-game",
+    "random-game",
+    "roulette",
+    "slots",
+]
+all-games = ["clicker-game", "gambling-games"]
+game-utils = []
+betting = []
+blackjack = []
+coin-flip = []
+craps = []
+number-game = []
+random-game = []
+roulette = []
+slots = []
+
+[dependencies]
+serde = { version = "1", features = ["derive"], optional = true }
