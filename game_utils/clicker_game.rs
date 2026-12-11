@@ -163,7 +163,7 @@ pub fn rebirth_upgrade_definition(kind: RebirthUpgradeKind) -> UpgradeDefinition
 }
 
 pub fn points_for(earned: u64) -> u64 {
-    ((earned as f64 / 10_000.0).sqrt().floor()) as u64
+    (earned / 10_000).isqrt()
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -404,6 +404,14 @@ pub fn format_rebirth_upgrade_level(kind: RebirthUpgradeKind, level: u64) -> Str
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rebirth_points_use_the_lifetime_earned_threshold() {
+        assert_eq!(points_for(9_999), 0);
+        assert_eq!(points_for(10_000), 1);
+        assert_eq!(points_for(39_999), 1);
+        assert_eq!(points_for(40_000), 2);
+    }
 
     #[test]
     fn clicks_add_reacts_and_record_manual_cps() {

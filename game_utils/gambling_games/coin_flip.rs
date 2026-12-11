@@ -21,7 +21,7 @@ impl CoinSide {
 }
 
 pub fn coin_flip(side: CoinSide) -> (bool, bool) {
-    let heads = crate::utils::random_u64() % 2 == 0;
+    let heads = crate::utils::random_u64().is_multiple_of(2);
     (heads, heads == (side == CoinSide::Heads))
 }
 

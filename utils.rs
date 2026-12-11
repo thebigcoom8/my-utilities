@@ -86,6 +86,6 @@ pub fn read_value<T: FromStr>() -> io::Result<T> {
     }
 }
 
-pub fn save_file(name: &str, contents: &str) -> io::Result<()> {
+pub fn save_file(name: impl AsRef<Path>, contents: &str) -> io::Result<()> {
     fs::write(name, contents)
 }
